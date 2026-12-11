@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: |cffffd100Recettes|rMieuxFaites
 ## Author: Audron
-## Version: 1.0.0
+## Version: 1.0.1
 ## Notes: Right-click a recipe to ignore it, or to file it in a category of your own, in the profession window.
 ## Notes-frFR: Clic droit sur une recette pour l'ignorer, ou la ranger dans une catégorie à toi, dans la fenêtre de métier.
 ## Category: Professions
