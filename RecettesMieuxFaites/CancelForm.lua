@@ -11,6 +11,7 @@ end
 
 local overlays = {}
 local pending = false -- Blizzard_Professions loaded during combat
+local trace = false -- /rmfforme: print each intercepted click
 
 -- Protected frames can't be shown or hidden in combat. Overlays are all hidden
 -- when combat starts, so Blizzard's buttons work as usual until it ends.
@@ -28,17 +29,31 @@ local function UpdateAll()
 	end
 end
 
+-- ProfessionsFrame is toplevel: every click in it raises its frame levels, so an
+-- overlay in the same strata ends up under the real button and the click goes
+-- straight to it ("wrong form"). One strata above, it stays on top.
+local STRATA_ABOVE = {
+	BACKGROUND = "LOW", LOW = "MEDIUM", MEDIUM = "HIGH", HIGH = "DIALOG",
+	DIALOG = "FULLSCREEN", FULLSCREEN = "FULLSCREEN_DIALOG",
+}
+
 local function Cover(target)
 	local overlay = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
 	overlay.target = target
 	overlay:SetAllPoints(target)
-	overlay:SetFrameStrata(target:GetFrameStrata())
-	overlay:SetFrameLevel(target:GetFrameLevel() + 10)
+	overlay:SetFrameStrata(STRATA_ABOVE[target:GetFrameStrata()] or "DIALOG")
 	overlay:RegisterForClicks("LeftButtonUp")
+	-- Without this, the ActionButtonUseKeyDown option (on by default) makes the secure
+	-- template run the macro only on the press, which this button doesn't listen to: the
+	-- form stayed and PostClick still clicked the real button ("wrong form").
+	overlay:SetAttribute("useOnKeyDown", false)
 	overlay:SetAttribute("type", "macro")
 	overlay:SetAttribute("macrotext", "/cancelform")
 	-- Runs after the macro, during the same click.
 	overlay:SetScript("PostClick", function()
+		if trace then
+			print(("|cffffd100RMF|r clic intercepté, forme après /cancelform : %d"):format(GetShapeshiftForm()))
+		end
 		target:Click()
 	end)
 	-- The overlay takes the mouse: show the hover on the real button.
@@ -100,4 +115,18 @@ end)
 
 if IsAddOnLoaded("Blizzard_Professions") then
 	CoverCraftingPage()
+end
+
+-- Diagnosis: the state of each overlay against its button, and the click trace on/off.
+SLASH_RECETTESMIEUXFAITESFORME1 = "/rmfforme"
+SlashCmdList.RECETTESMIEUXFAITESFORME = function()
+	trace = not trace
+	print(("|cffffd100RMF|r forme %d, ActionButtonUseKeyDown %s, %d bouton(s) couvert(s), trace des clics %s"):format(
+		GetShapeshiftForm(), tostring(GetCVar("ActionButtonUseKeyDown")), #overlays, trace and "activée" or "désactivée"))
+	for i, overlay in ipairs(overlays) do
+		local target = overlay.target
+		print(("  %d : affiché %s, %s/%d sur le bouton %s/%d (visible %s, actif %s)"):format(i,
+			tostring(overlay:IsShown()), overlay:GetFrameStrata(), overlay:GetFrameLevel(),
+			target:GetFrameStrata(), target:GetFrameLevel(), tostring(target:IsVisible()), tostring(target:IsEnabled())))
+	end
 end

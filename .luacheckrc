@@ -4,17 +4,17 @@
 std = "lua51"
 max_line_length = false
 
--- Globals the addon writes: its saved data, its dialogs, the one Blizzard function it wraps, and
+-- Globals the addon writes: its saved data, its dialogs, its slash command, the one Blizzard function it wraps, and
 -- the crafting page (its collapsed categories; its many sub-frames are read, not listed).
 globals = {
-    "RecettesMieuxFaitesDB", "StaticPopupDialogs",
+    "RecettesMieuxFaitesDB", "StaticPopupDialogs", "SLASH_RECETTESMIEUXFAITESFORME1", "SlashCmdList",
     Professions = { fields = { "GenerateCraftingDataProvider" } },
     ProfessionsFrame = { other_fields = true, read_only = false },
 }
 
 -- The game's API and UI, read only.
 read_globals = {
-    "CANCEL", "C_AddOns", "C_TradeSkillUI", "CopyTable", "CreateAtlasMarkup", "CreateFrame", "Enum",
+    "CANCEL", "C_AddOns", "C_TradeSkillUI", "CopyTable", "CreateAtlasMarkup", "CreateFrame", "Enum", "GetCVar",
     "GREEN_FONT_COLOR", "GameTooltip", "GetShapeshiftForm", "InCombatLockdown", "IsAddOnLoaded",
     "IsModifiedClick", "Menu", "MenuResponse", "MenuUtil", "PlaySound", "Professions",
     "SOUNDKIT", "ScrollUtil", "StaticPopup_Show",
